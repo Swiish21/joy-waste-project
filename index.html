@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCycle - Smart Waste Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo">
+                <div class="logo-icon">♻️</div>
+                <span>EcoCycle</span>
+            </div>
+            <div class="nav-links" id="navLinks">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+                <button class="btn btn-primary" id="loginBtn">Login</button>
+                <button class="btn btn-secondary" id="signupBtn">Sign Up</button>
+            </div>
+            <div class="user-menu" id="userMenu" style="display: none;">
+                <span id="userName"></span>
+                <button class="btn btn-danger" id="logoutBtn">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <!-- Animated Background -->
+        <div class="hero-background">
+            <div class="floating-particles">
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+            </div>
+            <div class="gradient-orbs">
+                <div class="orb orb-1"></div>
+                <div class="orb orb-2"></div>
+                <div class="orb orb-3"></div>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="badge-icon">🌱</span>
+                    <span>Eco-Friendly Platform</span>
+                </div>
+                <h1 class="hero-title">
+                    <span class="title-line">Smart Waste Management</span>
+                    <span class="gradient-text title-line">for Nairobi</span>
+                </h1>
+                <p class="hero-subtitle">Join the revolution in waste collection, recycling, and environmental sustainability. Real-time tracking, instant scheduling, and rewards for responsible waste disposal.</p>
+                <div class="hero-buttons">
+                    <button class="btn btn-large btn-primary hero-btn" id="getStartedBtn">
+                        <span class="btn-text">Get Started</span>
+                        <span class="btn-icon">→</span>
+                    </button>
+                    <button class="btn btn-large btn-outline hero-btn">
+                        <span class="btn-text">Learn More</span>
+                        <span class="btn-icon">📖</span>
+                    </button>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-card" data-target="0">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="stat-label">Active Users</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar" data-progress="0"></div>
+                    </div>
+                </div>
+                <div class="stat-card" data-target="0">
+                    <div class="stat-icon">🚛</div>
+                    <div class="stat-number" id="totalCollections">0</div>
+                    <div class="stat-label">Collections</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar" data-progress="0"></div>
+                    </div>
+                </div>
+                <div class="stat-card" data-target="0">
+                    <div class="stat-icon">♻️</div>
+                    <div class="stat-number" id="totalRecycled">0</div>
+                    <div class="stat-label">Kg Recycled</div>
+                    <div class="stat-progress">
+                        <div class="progress-bar" data-progress="0"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Platform Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3>Schedule Pickups</h3>
+                    <p>Book waste collection at your convenience with real-time scheduling</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h3>Real-Time Tracking</h3>
+                    <p>Track your waste collector's location and estimated arrival time</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">♻️</div>
+                    <h3>Recycling Network</h3>
+                    <p>Connect directly with recyclers for proper waste disposal</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎁</div>
+                    <h3>Rewards System</h3>
+                    <p>Earn points for consistent and frequent waste disposal</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💳</div>
+                    <h3>Easy Payments</h3>
+                    <p>Secure payment integration with multiple payment options</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Analytics Dashboard</h3>
+                    <p>Track your environmental impact and recycling statistics</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard Section (Hidden by default) -->
+    <section class="dashboard" id="dashboard" style="display: none;">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2>Welcome back, <span id="dashboardUserName"></span>!</h2>
+                <div class="user-points">
+                    <span class="points-label">Your Points:</span>
+                    <span class="points-value" id="userPoints">0</span>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Request Collection Card -->
+                <div class="dashboard-card">
+                    <h3>Request Collection</h3>
+                    <form id="collectionForm">
+                        <div class="form-group">
+                            <label>Waste Type</label>
+                            <select id="wasteType" required>
+                                <option value="">Select type</option>
+                                <option value="general">General Waste</option>
+                                <option value="recyclable">Recyclable</option>
+                                <option value="organic">Organic</option>
+                                <option value="hazardous">Hazardous</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Collection Date</label>
+                            <input type="date" id="collectionDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Collection Time</label>
+                            <input type="time" id="collectionTime" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <textarea id="address" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Estimated Weight (kg)</label>
+                            <input type="number" id="estimatedWeight" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Request Collection</button>
+                    </form>
+                </div>
+
+                <!-- Active Collections -->
+                <div class="dashboard-card">
+                    <h3>Your Collections</h3>
+                    <div id="collectionsList" class="collections-list">
+                        <p class="empty-state">No active collections</p>
+                    </div>
+                </div>
+
+                <!-- Recycler Network -->
+                <div class="dashboard-card">
+                    <h3>Nearby Recyclers</h3>
+                    <div id="recyclersList" class="recyclers-list">
+                        <div class="recycler-item">
+                            <div class="recycler-info">
+                                <h4>GreenCycle Kenya</h4>
+                                <p>Plastics, Paper, Metal</p>
+                                <span class="distance">2.5 km away</span>
+                            </div>
+                            <button class="btn btn-small btn-primary">Contact</button>
+                        </div>
+                        <div class="recycler-item">
+                            <div class="recycler-info">
+                                <h4>EcoRecycle Hub</h4>
+                                <p>Electronics, Glass</p>
+                                <span class="distance">3.8 km away</span>
+                            </div>
+                            <button class="btn btn-small btn-primary">Contact</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Impact Statistics -->
+                <div class="dashboard-card">
+                    <h3>Your Impact</h3>
+                    <div class="impact-stats">
+                        <div class="impact-item">
+                            <div class="impact-icon">♻️</div>
+                            <div class="impact-data">
+                                <div class="impact-value" id="userRecycled">0 kg</div>
+                                <div class="impact-label">Total Recycled</div>
+                            </div>
+                        </div>
+                        <div class="impact-item">
+                            <div class="impact-icon">🌳</div>
+                            <div class="impact-data">
+                                <div class="impact-value" id="treesEquiv">0</div>
+                                <div class="impact-label">Trees Saved</div>
+                            </div>
+                        </div>
+                        <div class="impact-item">
+                            <div class="impact-icon">📦</div>
+                            <div class="impact-data">
+                                <div class="impact-value" id="userCollections">0</div>
+                                <div class="impact-label">Collections</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            
+            <!-- Login Form -->
+            <div id="loginForm" class="auth-form">
+                <h2>Welcome Back</h2>
+                <form id="loginFormElement">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Login</button>
+                </form>
+                <p class="form-switch">
+                    Don't have an account? <a href="#" id="switchToSignup">Sign up</a><br>
+                    <a href="#" id="forgotPassword" class="forgot-link">Forgot your password?</a>
+                </p>
+            </div>
+
+            <!-- Signup Form -->
+            <div id="signupForm" class="auth-form" style="display: none;">
+                <h2>Create Account</h2>
+                <form id="signupFormElement">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="signupName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" required>
+                        <small class="form-help">Password must be at least 6 characters long</small>
+                    </div>
+                    <div class="form-group">
+                        <label>User Type</label>
+                        <select id="userType" required>
+                            <option value="">Select type</option>
+                            <option value="household">Household</option>
+                            <option value="company">Company</option>
+                            <option value="collector">Waste Collector</option>
+                            <option value="recycler">Recycler</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+                </form>
+                <p class="form-switch">Already have an account? <a href="#" id="switchToLogin">Login</a></p>
+            </div>
+
+            <!-- Password Reset Form -->
+            <div id="resetForm" class="auth-form" style="display: none;">
+                <h2>Reset Password</h2>
+                <form id="resetFormElement">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="resetEmail" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Send Reset Email</button>
+                </form>
+                <p class="form-switch">
+                    Remember your password? <a href="#" id="switchToLoginFromReset">Login</a><br>
+                    Don't have an account? <a href="#" id="switchToSignupFromReset">Sign up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+</html>
