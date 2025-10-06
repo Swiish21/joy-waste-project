@@ -280,7 +280,7 @@ document.getElementById('signupFormElement').addEventListener('submit', async (e
             displayName: name
         });
         
-        // Create user document in Firestore
+        // Create user document in Firestore with enhanced structure
         await db.collection('users').doc(user.uid).set({
             name: name,
             email: email,
@@ -288,8 +288,22 @@ document.getElementById('signupFormElement').addEventListener('submit', async (e
             points: 0,
             totalRecycled: 0,
             totalCollections: 0,
+            profile: {
+                phone: '',
+                address: '',
+                bio: '',
+                avatar: '',
+                preferences: {
+                    notifications: true,
+                    emailUpdates: true,
+                    smsUpdates: false
+                }
+            },
+            achievements: [],
+            badges: [],
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+            lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
+            isActive: true
         });
         
         showToast('Account created successfully! Welcome to EcoCycle!', 'success');
@@ -320,13 +334,12 @@ auth.onAuthStateChanged(async (user) => {
         
         // Update UI for logged-in user
         navLinks.style.display = 'none';
+        document.getElementById('userNavLinks').style.display = 'flex';
         userMenu.style.display = 'flex';
         document.getElementById('userName').textContent = user.displayName || user.email;
         
-        // Hide hero and features, show dashboard
-        if (hero) hero.style.display = 'none';
-        if (features) features.style.display = 'none';
-        dashboard.style.display = 'block';
+        // Show dashboard by default for logged-in users
+        showPage('dashboard');
         
         // Load user data
         try {
@@ -348,12 +361,11 @@ auth.onAuthStateChanged(async (user) => {
         
         // Update UI for logged-out user
         navLinks.style.display = 'flex';
+        document.getElementById('userNavLinks').style.display = 'none';
         userMenu.style.display = 'none';
         
-        // Show hero and features, hide dashboard
-        if (hero) hero.style.display = 'block';
-        if (features) features.style.display = 'block';
-        dashboard.style.display = 'none';
+        // Show home page for logged-out users
+        showPage('home');
         
         // Load public stats
         await loadStats();
@@ -471,7 +483,14 @@ document.getElementById('collectionForm').addEventListener('submit', async (e) =
             address: address,
             estimatedWeight: estimatedWeight,
             status: 'pending',
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            assignedCollector: null,
+            collectorNotes: '',
+            actualWeight: null,
+            collectionImages: [],
+            paymentStatus: 'pending',
+            paymentAmount: calculateCollectionFee(estimatedWeight, wasteType),
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         
         // Award points for requesting collection
@@ -567,6 +586,90 @@ function capitalizeFirst(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
+// Calculate collection fee based on weight and waste type
+function calculateCollectionFee(weight, wasteType) {
+    const baseRate = {
+        'general': 50,
+        'recyclable': 30,
+        'organic': 40,
+        'hazardous': 100
+    };
+    return baseRate[wasteType] * weight;
+}
+
+// Database helper functions
+async function createRecycler(recyclerData) {
+    try {
+        await db.collection('recyclers').add({
+            ...recyclerData,
+            isActive: true,
+            rating: 0,
+            totalCollections: 0,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        return true;
+    } catch (error) {
+        console.error('Error creating recycler:', error);
+        return false;
+    }
+}
+
+async function getRecyclers() {
+    try {
+        const snapshot = await db.collection('recyclers')
+            .where('isActive', '==', true)
+            .get();
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    } catch (error) {
+        console.error('Error getting recyclers:', error);
+        return [];
+    }
+}
+
+async function updateUserProfile(userId, profileData) {
+    try {
+        await db.collection('users').doc(userId).update({
+            profile: profileData,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        return true;
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        return false;
+    }
+}
+
+// Navigation system
+function showPage(pageId) {
+    // Hide all pages
+    const pages = ['home', 'features', 'about', 'dashboard', 'profile', 'collections', 'recyclers', 'analytics'];
+    pages.forEach(page => {
+        const element = document.getElementById(page);
+        if (element) {
+            element.style.display = 'none';
+        }
+    });
+    
+    // Show selected page
+    const targetPage = document.getElementById(pageId);
+    if (targetPage) {
+        targetPage.style.display = 'block';
+    }
+    
+    // Update active navigation
+    updateActiveNav(pageId);
+}
+
+function updateActiveNav(activePage) {
+    const navLinks = document.querySelectorAll('.nav-links a');
+    navLinks.forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${activePage}`) {
+            link.classList.add('active');
+        }
+    });
+}
+
 // Set minimum date for collection date picker to today
 const today = new Date().toISOString().split('T')[0];
 const collectionDateInput = document.getElementById('collectionDate');
@@ -637,11 +740,188 @@ document.addEventListener('DOMContentLoaded', () => {
     initPageAnimations();
     loadStatsWithSkeleton();
     
+    // Add navigation event listeners
+    setupNavigation();
+    
+    // Setup profile form
+    setupProfileForm();
+    
+    // Setup collections management
+    setupCollectionsManagement();
+    
+    // Setup recyclers directory
+    setupRecyclersDirectory();
+    
+    // Setup analytics
+    setupAnalytics();
+    
+    // Setup newsletter
+    setupNewsletter();
+    
     // Test Firebase connection
     console.log('🔥 Firebase initialized successfully!');
     console.log('📊 Project:', firebaseConfig.projectId);
     console.log('🔐 Auth Domain:', firebaseConfig.authDomain);
 });
+
+// Setup Navigation
+function setupNavigation() {
+    // Handle navigation clicks
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetPage = this.getAttribute('href').substring(1);
+            showPage(targetPage);
+        });
+    });
+}
+
+// Setup Profile Form
+function setupProfileForm() {
+    const profileForm = document.getElementById('profileForm');
+    if (profileForm) {
+        profileForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!currentUser) {
+                showToast('Please login first', 'error');
+                return;
+            }
+            
+            const profileData = {
+                phone: document.getElementById('profilePhone').value,
+                address: document.getElementById('profileAddress').value,
+                bio: document.getElementById('profileBio').value,
+                preferences: {
+                    notifications: document.getElementById('notificationsToggle').checked,
+                    emailUpdates: document.getElementById('emailUpdatesToggle').checked,
+                    smsUpdates: document.getElementById('smsUpdatesToggle').checked
+                }
+            };
+            
+            try {
+                await updateUserProfile(currentUser.uid, profileData);
+                showToast('Profile updated successfully!', 'success');
+            } catch (error) {
+                showToast('Error updating profile', 'error');
+            }
+        });
+    }
+}
+
+// Setup Collections Management
+function setupCollectionsManagement() {
+    const newCollectionBtn = document.getElementById('newCollectionBtn');
+    if (newCollectionBtn) {
+        newCollectionBtn.addEventListener('click', () => {
+            showPage('dashboard');
+        });
+    }
+    
+    // Setup filters
+    const statusFilter = document.getElementById('statusFilter');
+    const wasteTypeFilter = document.getElementById('wasteTypeFilter');
+    
+    if (statusFilter) {
+        statusFilter.addEventListener('change', () => {
+            filterCollections();
+        });
+    }
+    
+    if (wasteTypeFilter) {
+        wasteTypeFilter.addEventListener('change', () => {
+            filterCollections();
+        });
+    }
+}
+
+// Setup Recyclers Directory
+function setupRecyclersDirectory() {
+    const recyclerSearch = document.getElementById('recyclerSearch');
+    const wasteTypeFilterRecyclers = document.getElementById('wasteTypeFilterRecyclers');
+    
+    if (recyclerSearch) {
+        recyclerSearch.addEventListener('input', () => {
+            filterRecyclers();
+        });
+    }
+    
+    if (wasteTypeFilterRecyclers) {
+        wasteTypeFilterRecyclers.addEventListener('change', () => {
+            filterRecyclers();
+        });
+    }
+}
+
+// Setup Analytics
+function setupAnalytics() {
+    const timeRange = document.getElementById('timeRange');
+    if (timeRange) {
+        timeRange.addEventListener('change', () => {
+            loadAnalyticsData();
+        });
+    }
+}
+
+// Setup Newsletter
+function setupNewsletter() {
+    const newsletterForm = document.getElementById('newsletterForm');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = e.target.querySelector('input[type="email"]').value.trim();
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            
+            if (!validateEmail(email)) {
+                showToast('Please enter a valid email address.', 'error');
+                return;
+            }
+            
+            // Show loading state
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Subscribing...';
+            submitBtn.disabled = true;
+            
+            try {
+                // Store newsletter subscription in Firestore
+                await db.collection('newsletter').add({
+                    email: email,
+                    subscribedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    isActive: true
+                });
+                
+                showToast('Successfully subscribed to our newsletter!', 'success');
+                e.target.reset();
+            } catch (error) {
+                console.error('Newsletter subscription error:', error);
+                showToast('Error subscribing to newsletter. Please try again.', 'error');
+            } finally {
+                // Reset button state
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    }
+}
+
+// Filter Collections
+function filterCollections() {
+    // Implementation for filtering collections
+    console.log('Filtering collections...');
+}
+
+// Filter Recyclers
+function filterRecyclers() {
+    // Implementation for filtering recyclers
+    console.log('Filtering recyclers...');
+}
+
+// Load Analytics Data
+function loadAnalyticsData() {
+    // Implementation for loading analytics data
+    console.log('Loading analytics data...');
+}
 
 // Simulate real-time updates for demo purposes
 setInterval(() => {
